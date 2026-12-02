@@ -35,10 +35,7 @@ let
   cargoArtifacts = craneLib.buildDepsOnly (
     commonArgs
     // {
-      cargoExtraArgs = lib.escapeShellArgs [
-        "--locked"
-        "--workspace"
-      ];
+      cargoExtraArgs = packageCargoExtraArgs;
       inherit cargoBuildExtraArgs;
       # Keep dev/test dependencies in the shared workspace artifact set even
       # when a final package explicitly disables its own checks.
