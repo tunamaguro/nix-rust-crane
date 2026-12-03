@@ -25,10 +25,11 @@
         dontStrip = true;
         doInstallCargoArtifacts = true;
         installCargoArtifactsMode = "use-symlink";
-        # perf needs --no-rosegment for accurate stacks with lld/mold on Linux.
-        rustFlags =
+        rustFlags = [
           "-C force-frame-pointers=yes"
-          + lib.optionalString pkgs.stdenv.hostPlatform.isLinux " -C link-arg=-Wl,--no-rosegment";
+        ]
+        # perf needs --no-rosegment for accurate stacks with lld/mold on Linux.
+        ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ "-C link-arg=-Wl,--no-rosegment" ];
       };
 
       flamegraphRunner = pkgs.writeShellApplication {
