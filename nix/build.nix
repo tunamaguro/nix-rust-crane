@@ -4,10 +4,7 @@
   crane,
   rustToolchainFor,
   profile ? "release",
-  rustFlags ? [ ],
   dontStrip ? false,
-  doInstallCargoArtifacts ? false,
-  installCargoArtifactsMode ? "use-zstd",
 }:
 let
   craneLib = crane.overrideToolchain rustToolchainFor;
@@ -24,14 +21,7 @@ let
     inherit src;
     strictDeps = true;
 
-    env = {
-      CARGO_PROFILE = profile;
-    }
-    # Use build.rustflags (lowest priority) so crane hooks and
-    # target-specific rustflags are not silently overridden.
-    // lib.optionalAttrs (rustFlags != [ ]) {
-      CARGO_BUILD_RUSTFLAGS = lib.concatStringsSep " " rustFlags;
-    };
+    env.CARGO_PROFILE = profile;
   };
 
   cargoArtifacts = craneLib.buildDepsOnly commonArgs;
@@ -41,12 +31,7 @@ in
 craneLib.buildPackage (
   commonArgs
   // {
-    inherit
-      cargoArtifacts
-      dontStrip
-      doInstallCargoArtifacts
-      installCargoArtifactsMode
-      ;
+    inherit cargoArtifacts dontStrip;
 
     # Tests run explicitly via `checks.test`, not on every package build.
     doCheck = false;
