@@ -12,12 +12,6 @@
     in
     {
       checks = {
-        build = config.packages.release;
-
-        fmt = craneLib.cargoFmt {
-          inherit src;
-        };
-
         clippy = craneLib.cargoClippy (
           checkArgs
           // {

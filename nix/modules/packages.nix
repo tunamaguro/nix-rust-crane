@@ -1,12 +1,7 @@
 { inputs, ... }:
 {
   perSystem =
-    {
-      config,
-      lib,
-      pkgs,
-      ...
-    }:
+    { pkgs, ... }:
     let
       mkPackage = import ../toolchain.nix { inherit inputs; };
       app = mkPackage pkgs;
@@ -19,22 +14,11 @@
         profile = "dev";
         dontStrip = true;
       };
-
-      mkFlakeApp = package: {
-        type = "app";
-        program = lib.getExe package;
-      };
     in
     {
       packages = {
-        default = release;
+        default = debug;
         inherit debug release;
-      };
-
-      apps = {
-        default = mkFlakeApp config.packages.debug;
-        debug = mkFlakeApp config.packages.debug;
-        release = mkFlakeApp config.packages.release;
       };
     };
 }
