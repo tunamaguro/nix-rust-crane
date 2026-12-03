@@ -15,6 +15,7 @@ jobs:
     name: Check (${{ matrix.os }})
     permissions:
       contents: read
+      actions: write
     strategy:
       fail-fast: false
       matrix:
@@ -40,6 +41,10 @@ jobs:
         with:
           primary-key: nix-${{ matrix.os }}-${{ hashFiles('**/flake.lock', 'Cargo.lock', 'rust-toolchain.toml') }}
           restore-prefixes-first-match: nix-${{ matrix.os }}-
+          purge: true
+          purge-prefixes: nix-${{ matrix.os }}-
+          purge-created: 0
+          purge-primary-key: never
 
       - name: Check flake
         run: nix flake check --print-build-logs
