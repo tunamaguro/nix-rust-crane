@@ -3,92 +3,41 @@
   pkgs,
   crane,
   rustToolchainFor,
-  cargoPackage ? null,
   profile ? "release",
-  bin ? null,
-  pname ? null,
-  cargoBuildExtraArgs ? "",
-  rustFlags ? null,
-  doCheck ? true,
   dontStrip ? false,
-  doInstallCargoArtifacts ? false,
-  installCargoArtifactsMode ? "use-zstd",
 }:
 let
   craneLib = crane.overrideToolchain rustToolchainFor;
   rustToolchain = rustToolchainFor pkgs;
+  root = ../.;
+  src = lib.fileset.toSource {
+    inherit root;
+    fileset = lib.fileset.unions [
+      (craneLib.fileset.commonCargoSources root)
+    ];
+  };
 
   commonArgs = {
-    src = craneLib.cleanCargoSource ../.;
-    cargoLock = ../Cargo.lock;
+    inherit src;
     strictDeps = true;
-    inherit doCheck dontStrip;
+    buildInputs = [ ];
+    nativeBuildInputs = [ ];
 
-    env = {
-      CARGO_PROFILE = profile;
-    }
-    // lib.optionalAttrs (rustFlags != null) {
-      RUSTFLAGS = rustFlags;
-    };
+    env.CARGO_PROFILE = profile;
   };
 
-  cargoArtifacts = craneLib.buildDepsOnly (
-    commonArgs
-    // {
-      cargoExtraArgs = packageCargoExtraArgs;
-      inherit cargoBuildExtraArgs;
-      # Keep dev/test dependencies in the shared workspace artifact set even
-      # when a final package explicitly disables its own checks.
-      doCheck = true;
-    }
-  );
+  cargoArtifacts = craneLib.buildDepsOnly commonArgs;
 
-  packageCargoExtraArgs = lib.escapeShellArgs (
-    [ "--locked" ]
-    ++ lib.optionals (cargoPackage != null) [
-      "-p"
-      cargoPackage
-    ]
-    ++ lib.optionals (bin != null) [
-      "--bin"
-      bin
-    ]
-  );
-
-  crateInfo = craneLib.crateNameFromCargoToml {
-    inherit (commonArgs) src;
-  };
-
-  resolvedPname =
-    if pname != null then
-      pname
-    else if cargoPackage != null then
-      cargoPackage
-    else
-      crateInfo.pname;
-
-  resolvedMainProgram =
-    if bin != null then
-      bin
-    else if cargoPackage != null then
-      cargoPackage
-    else
-      crateInfo.pname;
-
-  packageArgs = commonArgs // {
-    inherit
-      cargoArtifacts
-      cargoBuildExtraArgs
-      doInstallCargoArtifacts
-      installCargoArtifactsMode
-      ;
-    pname = resolvedPname;
-    cargoExtraArgs = packageCargoExtraArgs;
-  };
+  mainProgram = (craneLib.crateNameFromCargoToml { inherit src; }).pname;
 in
 craneLib.buildPackage (
-  packageArgs
+  commonArgs
   // {
+    inherit cargoArtifacts dontStrip;
+
+    # Tests run explicitly via `checks.test`, not on every package build.
+    doCheck = false;
+
     passthru = {
       inherit
         cargoArtifacts
@@ -96,9 +45,8 @@ craneLib.buildPackage (
         craneLib
         rustToolchain
         ;
-      mainProgram = resolvedMainProgram;
     };
 
-    meta.mainProgram = resolvedMainProgram;
+    meta = { inherit mainProgram; };
   }
 )

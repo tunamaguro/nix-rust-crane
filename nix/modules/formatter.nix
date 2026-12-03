@@ -1,30 +1,15 @@
 {
   perSystem =
     { config, ... }:
-    let
-      rustToolchain = config.packages.release.passthru.rustToolchain;
-    in
     {
       treefmt.programs = {
         rustfmt = {
           enable = true;
-          package = rustToolchain;
-          includes = [ "*.rs" ];
+          package = config.packages.default.passthru.rustToolchain;
         };
-
-        mdformat = {
-          enable = true;
-          includes = [ "*.md" ];
-        };
-
-        taplo = {
-          enable = true;
-          includes = [ "*.toml" ];
-        };
-
-        nixfmt = {
-          enable = true;
-        };
+        mdformat.enable = true;
+        taplo.enable = true;
+        nixfmt.enable = true;
       };
     };
 }

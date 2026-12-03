@@ -1,6 +1,6 @@
 {
   perSystem =
-    { config, ... }:
+    { config, pkgs, ... }:
     let
       app = config.packages.release;
     in
@@ -10,6 +10,7 @@
         inputsFrom = [ app ];
         packages = [
           config.treefmt.build.wrapper
+          pkgs.cargo-flamegraph
         ];
       };
     };
