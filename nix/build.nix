@@ -20,6 +20,8 @@ let
   commonArgs = {
     inherit src;
     strictDeps = true;
+    buildInputs = [ ];
+    nativeBuildInputs = [ ];
 
     env.CARGO_PROFILE = profile;
   };
