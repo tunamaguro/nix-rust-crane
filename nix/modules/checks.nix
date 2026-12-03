@@ -12,6 +12,8 @@
     in
     {
       checks = {
+        build = config.packages.default;
+
         clippy = craneLib.cargoClippy (
           checkArgs
           // {
