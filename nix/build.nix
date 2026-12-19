@@ -5,6 +5,7 @@
   rustToolchainFor,
   profile ? "release",
   dontStrip ? false,
+  extraEnv ? { },
 }:
 let
   craneLib = crane.overrideToolchain rustToolchainFor;
@@ -23,7 +24,10 @@ let
     buildInputs = [ ];
     nativeBuildInputs = [ ];
 
-    env.CARGO_PROFILE = profile;
+    env = {
+      CARGO_PROFILE = profile;
+    }
+    // extraEnv;
   };
 
   cargoArtifacts = craneLib.buildDepsOnly commonArgs;
