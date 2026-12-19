@@ -6,7 +6,7 @@ license = "MIT OR Apache-2.0"
 
 [dependencies]
 
-[profile.flamegraph]
-inherits = "release"
-debug = true
-strip = "none"
+[dev-dependencies]
+pretty_assertions = "1.4.1"
+rstest = "0.29.1"
+proptest = "1.12.0"
